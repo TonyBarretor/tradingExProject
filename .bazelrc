@@ -1,6 +1,14 @@
 # C++ standard (applies to all targets)
 build --cxxopt=-std=c++26
 
+# Platform-specific settings (Bazel picks build:macos / build:linux automatically)
+common --enable_platform_specific_config
+# macOS: raise the deployment target. Bazel's Apple toolchain defaults to a very
+# old minimum (10.11); libc++ marks std::to_chars for floating point - which
+# std::format uses for {:.1f}-style specifiers - as "unavailable" before
+# macOS 13.3, so float formatting fails to compile without this.
+build:macos --macos_minimum_os=13.3
+
 # Build verbosity
 build --verbose_failures
 build --announce_rc
